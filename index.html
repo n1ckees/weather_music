@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 날씨 음악 추천</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS: 디자인을 꾸미는 부분 */
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f3f4f6; /* 연한 회색 배경 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            transition: background-color 0.8s ease; /* 배경색이 0.8초 동안 부드럽게 바뀜 */
+        }
+
+        .container {
+            background-color: white;
+            width: 90%;
+            max-width: 400px;
+            padding: 30px;
+            border-radius: 20px; /* 둥근 모서리 */
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); /* 부드러운 그림자 */
+            text-align: center;
+        }
+
+        h1 {
+            color: #1f2937;
+            font-size: 24px;
+            margin-bottom: 25px;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* 2열로 배치 */
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            padding: 15px;
+            font-size: 16px;
+            border: none;
+            border-radius: 12px;
+            background-color: #e5e7eb;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background-color: #d1d5db; /* 마우스 올렸을 때 색 변화 */
+            transform: scale(1.02); /* 살짝 커지는 효과 */
+        }
+
+        #result {
+            display: none; /* 처음에는 숨겨둠 */
+            background-color: #f0fdf4; /* 연한 초록색 배경 */
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #bbf7d0;
+            animation: slideUp 0.5s ease-out; /* 부드럽게 나타나는 애니메이션 */
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #album-art {
+            width: 100%;
+            aspect-ratio: 1 / 1; /* 앨범 커버는 정사각형 비율로 설정 */
+            object-fit: cover; /* 비율 유지하며 꽉 채우기 */
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            font-size: 18px;
+            color: #166534;
+            margin: 0 0 8px 0;
+        }
+
+        p {
+            color: #374151;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .youtube-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: #ef4444; /* 유튜브 레드 컬러 */
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .youtube-btn:hover {
+            background-color: #dc2626;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HTML: 화면 구성을 만드는 부분 -->
+    <div class="container">
+        <h1>오늘 날씨에 딱 맞는 음악 🎵</h1>
+        
+        <div class="button-group">
+            <button onclick="recommendMusic('sunny')">☀️ 맑음</button>
+            <button onclick="recommendMusic('rainy')">☔ 비</button>
+            <button onclick="recommendMusic('cloudy')">☁️ 흐림</button>
+            <button onclick="recommendMusic('snowy')">☃️ 눈</button>
+        </div>
+
+        <div id="result">
+            <img id="album-art" src="" alt="앨범 커버">
+            <h2 id="song-title"></h2>
+            <p id="mood-text"></p>
+            <a id="youtube-link" href="#" target="_blank" class="youtube-btn">🎧 공식 뮤직비디오 보기</a>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript: 동작을 처리하는 부분
+        function recommendMusic(weather) {
+            // 배경색 설정 (맑음: 연노랑, 비: 차분한 파랑, 흐림: 회색, 눈: 연한 하늘)
+            const bgColors = {
+                'sunny': '#fef9c3',
+                'rainy': '#cbd5e1',
+                'cloudy': '#e5e7eb',
+                'snowy': '#eff6ff'
+            };
+
+            // 날씨별 데이터 (여러 곡을 배열 []로 저장하여 랜덤 추천)
+            const data = {
+                'sunny': [
+                    { title: "BTS - Dynamite", mood: "신나는 댄스곡으로 활기차게!", img: "https://images.unsplash.com/photo-1496347646636-ea47f7d6b37b?w=300&h=300&fit=crop" },
+                    { title: "Red Velvet - 빨간 맛", mood: "상큼한 여름 분위기 ☀️", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=300&h=300&fit=crop" },
+                    { title: "Bruno Mars - Marry You", mood: "기분 좋은 햇살 같은 팝", img: "https://images.unsplash.com/photo-1523301343968-6a6ebf63c672?w=300&h=300&fit=crop" }
+                ],
+                'rainy': [
+                    { title: "Heize - 비도 오고 그래서", mood: "비 오는 날의 차분한 감성", img: "https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?w=300&h=300&fit=crop" },
+                    { title: "윤하 - 우산", mood: "빗소리와 함께 듣는 명곡", img: "https://images.unsplash.com/photo-1485230905346-71acb9518d9c?w=300&h=300&fit=crop" },
+                    { title: "폴킴 - 비", mood: "촉촉한 감성 발라드 ☔", img: "https://images.unsplash.com/photo-1501999635878-71cb5379c2d8?w=300&h=300&fit=crop" }
+                ],
+                'cloudy': [
+                    { title: "아이유 - 가을 아침", mood: "흐린 날엔 포근한 어쿠스틱", img: "https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=300&h=300&fit=crop" },
+                    { title: "10cm - 스토커", mood: "담담한 기타 선율 ☁️", img: "https://images.unsplash.com/photo-1484876065684-266a4e252a53?w=300&h=300&fit=crop" },
+                    { title: "혁오 - Wi Ing Wi Ing", mood: "나른한 흐린 날의 바이브", img: "https://images.unsplash.com/photo-1499578124509-1611b77778c8?w=300&h=300&fit=crop" }
+                ],
+                'snowy': [
+                    { title: "박효신 - 눈의 꽃", mood: "눈 내리는 날 따뜻한 발라드", img: "https://images.unsplash.com/photo-1517299321609-5263eb0aed54?w=300&h=300&fit=crop" },
+                    { title: "EXO - 첫 눈", mood: "설레는 겨울 느낌 ☃️", img: "https://images.unsplash.com/photo-1483664852095-d6cc6870705d?w=300&h=300&fit=crop" },
+                    { title: "Mariah Carey - All I Want for Christmas Is You", mood: "신나는 겨울 캐롤!", img: "https://images.unsplash.com/photo-1512389142860-9c449e58a543?w=300&h=300&fit=crop" }
+                ]
+            };
+
+            // 1. 배경색 변경
+            document.body.style.backgroundColor = bgColors[weather];
+
+            // 2. 해당 날씨의 노래 목록 가져오기
+            const list = data[weather];
+            
+            // 3. 목록 중에서 랜덤으로 하나 뽑기 (0 ~ 개수-1 사이의 난수)
+            const randomIdx = Math.floor(Math.random() * list.length);
+            const selected = list[randomIdx];
+
+            // 화면에 내용 표시하기
+            document.getElementById('song-title').innerText = selected.title;
+            document.getElementById('mood-text').innerText = selected.mood;
+            document.getElementById('album-art').src = selected.img;
+            
+            // 유튜브 검색 링크 생성
+            document.getElementById('youtube-link').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(selected.title)}`;
+
+            // 숨겨진 결과창 보여주기
+            document.getElementById('result').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
